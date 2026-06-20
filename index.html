@@ -1,644 +1,658 @@
-import React, { useState, useEffect, useMemo } from 'react';
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HSK 3 Lesson 16 App</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM (Pinned to stable 18.2.0) -->
+    <script crossorigin src="https://unpkg.com/react@18.2.0/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel for in-browser JSX compilation (Pinned to stable 7.23.6) -->
+    <script src="https://unpkg.com/@babel/standalone@7.23.6/babel.min.js"></script>
+</head>
+<body class="bg-slate-950">
+    <div id="root"></div>
 
-// --- DATA ---
+    <!-- Added data-type="module" to prevent import syntax errors -->
+    <script type="text/babel" data-type="module">
+        const { useState, useEffect, useMemo } = React;
 
-const vocabList = [
-  { hanzi: "脸", pinyin: "liǎn", uz: "yuz", ru: "лицо", en: "face" },
-  { hanzi: "嘴", pinyin: "zuǐ", uz: "og'iz", ru: "рот", en: "mouth" },
-  { hanzi: "眼睛", pinyin: "yǎnjing", uz: "ko'zlar", ru: "глаза", en: "eyes" },
-  { hanzi: "耳朵", pinyin: "ěrduo", uz: "quloqlar", ru: "уши", en: "ears" },
-  { hanzi: "脚", pinyin: "jiǎo", uz: "oyoq", ru: "нога", en: "foot" },
-  { hanzi: "脏", pinyin: "zāng", uz: "iflos", ru: "грязный", en: "dirty" },
-  { hanzi: "可爱", pinyin: "kě'ài", uz: "yoqimtoy", ru: "милый", en: "cute; lovely" },
-  { hanzi: "一会儿", pinyin: "yíhuìr", uz: "goh... goh / birpasda", ru: "то... то", en: "now...now/then..." },
-  { hanzi: "照顾", pinyin: "zhàogù", uz: "g'amxo'rlik qilmoq", ru: "заботиться", en: "take care of" },
-  { hanzi: "好像", pinyin: "hǎoxiàng", uz: "o'xshaydi / go'yoki", ru: "кажется", en: "seem; be like" },
-  { hanzi: "认得", pinyin: "rènde", uz: "tanimoq / bilmoq", ru: "узнавать", en: "know; recognize" },
-  { hanzi: "周末", pinyin: "zhōumò", uz: "dam olish kunlari", ru: "выходные", en: "weekend" },
-  { hanzi: "动物园", pinyin: "dòngwùyuán", uz: "hayvonot bog'i", ru: "зоопарк", en: "zoo" },
-  { hanzi: "动物", pinyin: "dòngwù", uz: "hayvon", ru: "животное", en: "animal" },
-  { hanzi: "大熊猫", pinyin: "dàxióngmāo", uz: "ulkan panda", ru: "гигантская панда", en: "giant panda" },
-  { hanzi: "奇怪", pinyin: "qíguài", uz: "g'alati", ru: "странный", en: "strange" },
-  { hanzi: "其实", pinyin: "qíshí", uz: "aslida", ru: "на самом деле", en: "actually" },
-  { hanzi: "竹子", pinyin: "zhúzi", uz: "bambuk", ru: "бамбук", en: "bamboo" },
-  { hanzi: "国宝", pinyin: "guóbǎo", uz: "milliy boylik", ru: "национальное достояние", en: "national treasure" },
-  { hanzi: "全", pinyin: "quán", uz: "butun / barcha", ru: "весь/целый", en: "whole; entire" },
-  { hanzi: "野生", pinyin: "yěshēng", uz: "yovvoyi", ru: "дикий", en: "wild" },
-  { hanzi: "关于", pinyin: "guānyú", uz: "haqida", ru: "о/об", en: "about" },
-  { hanzi: "饱", pinyin: "bǎo", uz: "to'q", ru: "сытый", en: "full" },
-  { hanzi: "张", pinyin: "zhāng", uz: "ochmoq", ru: "открывать", en: "open" },
-  { hanzi: "身边", pinyin: "shēnbiān", uz: "yonida", ru: "рядом", en: "one's side" },
-  { hanzi: "半天", pinyin: "bàntiān", uz: "ancha vaqt", ru: "полдня/долго", en: "quite a while" },
-  { hanzi: "大人", pinyin: "dàren", uz: "kattalar", ru: "взрослый", en: "adult" },
-  { hanzi: "喜爱", pinyin: "xǐ'ài", uz: "yoqtirmoq", ru: "любить", en: "love; be fond of" }
-];
+        // --- DATA ---
+        const vocabList = [
+          { hanzi: "脸", pinyin: "liǎn", uz: "yuz", ru: "лицо", en: "face" },
+          { hanzi: "嘴", pinyin: "zuǐ", uz: "og'iz", ru: "рот", en: "mouth" },
+          { hanzi: "眼睛", pinyin: "yǎnjing", uz: "ko'zlar", ru: "глаза", en: "eyes" },
+          { hanzi: "耳朵", pinyin: "ěrduo", uz: "quloqlar", ru: "уши", en: "ears" },
+          { hanzi: "脚", pinyin: "jiǎo", uz: "oyoq", ru: "нога", en: "foot" },
+          { hanzi: "脏", pinyin: "zāng", uz: "iflos", ru: "грязный", en: "dirty" },
+          { hanzi: "可爱", pinyin: "kě'ài", uz: "yoqimtoy", ru: "милый", en: "cute; lovely" },
+          { hanzi: "一会儿", pinyin: "yíhuìr", uz: "goh... goh / birpasda", ru: "то... то", en: "now...now/then..." },
+          { hanzi: "照顾", pinyin: "zhàogù", uz: "g'amxo'rlik qilmoq", ru: "заботиться", en: "take care of" },
+          { hanzi: "好像", pinyin: "hǎoxiàng", uz: "o'xshaydi / go'yoki", ru: "кажется", en: "seem; be like" },
+          { hanzi: "认得", pinyin: "rènde", uz: "tanimoq / bilmoq", ru: "узнавать", en: "know; recognize" },
+          { hanzi: "周末", pinyin: "zhōumò", uz: "dam olish kunlari", ru: "выходные", en: "weekend" },
+          { hanzi: "动物园", pinyin: "dòngwùyuán", uz: "hayvonot bog'i", ru: "зоопарк", en: "zoo" },
+          { hanzi: "动物", pinyin: "dòngwù", uz: "hayvon", ru: "животное", en: "animal" },
+          { hanzi: "大熊猫", pinyin: "dàxióngmāo", uz: "ulkan panda", ru: "гигантская панда", en: "giant panda" },
+          { hanzi: "奇怪", pinyin: "qíguài", uz: "g'alati", ru: "странный", en: "strange" },
+          { hanzi: "其实", pinyin: "qíshí", uz: "aslida", ru: "на самом деле", en: "actually" },
+          { hanzi: "竹子", pinyin: "zhúzi", uz: "bambuk", ru: "бамбук", en: "bamboo" },
+          { hanzi: "国宝", pinyin: "guóbǎo", uz: "milliy boylik", ru: "национальное достояние", en: "national treasure" },
+          { hanzi: "全", pinyin: "quán", uz: "butun / barcha", ru: "весь/целый", en: "whole; entire" },
+          { hanzi: "野生", pinyin: "yěshēng", uz: "yovvoyi", ru: "дикий", en: "wild" },
+          { hanzi: "关于", pinyin: "guānyú", uz: "haqida", ru: "о/об", en: "about" },
+          { hanzi: "饱", pinyin: "bǎo", uz: "to'q", ru: "сытый", en: "full" },
+          { hanzi: "张", pinyin: "zhāng", uz: "ochmoq", ru: "открывать", en: "open" },
+          { hanzi: "身边", pinyin: "shēnbiān", uz: "yonida", ru: "рядом", en: "one's side" },
+          { hanzi: "半天", pinyin: "bàntiān", uz: "ancha vaqt", ru: "полдня/долго", en: "quite a while" },
+          { hanzi: "大人", pinyin: "dàren", uz: "kattalar", ru: "взрослый", en: "adult" },
+          { hanzi: "喜爱", pinyin: "xǐ'ài", uz: "yoqtirmoq", ru: "любить", en: "love; be fond of" }
+        ];
 
-const dialogues = [
-  {
-    title: { uz: "1-Matn: Uy hayvonlari do'konida", ru: "Текст 1: В зоомагазине", en: "Text 1: At a pet adoption center" },
-    lines: [
-      { speaker: "刘小雪", hanzi: "这只小猫你们养了多久了？", pinyin: "Zhè zhī xiǎomāo nǐmen yǎng le duōjiǔ le?", uz: "Bu mushukchani qancha vaqtdan beri boqyapsizlar?", ru: "Как долго вы держите этого котенка?", en: "How long have you been raising this kitten?" },
-      { speaker: "服务员", hanzi: "已经一年多了。第一天看见它的时候，它又脏又小。现在它变得又干净又漂亮了。", pinyin: "Yǐjīng yī nián duō le. Dì yī tiān kànjiàn tā de shíhou, tā yòu zāng yòu xiǎo. Xiànzài tā biànde yòu gānjìng yòu piàoliang le.", uz: "Bir yildan oshdi. Uni birinchi kun ko'rganimizda, u ham iflos, ham kichkina edi. Hozir u ham toza, ham chiroyli bo'lib qoldi.", ru: "Уже больше года. Когда мы увидели его в первый день, он был грязным и маленьким. Сейчас он стал чистым и красивым.", en: "It's been over a year. When we first saw it, it was dirty and small. Now it has become clean and beautiful." },
-      { speaker: "服务员", hanzi: "是啊。它还特别可爱，一会儿在你脚边睡觉，一会儿在你身上爬。", pinyin: "Shì a. Tā hái tèbié kě'ài, yíhuìr zài nǐ jiǎo biān shuìjiào, yíhuìr zài nǐ shēnshang pá.", uz: "Shunday. U yana juda yoqimtoy, goh oyog'ingiz yonida uxlaydi, goh ustingizga chiqadi.", ru: "Да. Он также очень милый, то спит у ваших ног, то карабкается по вам.", en: "Yes. It's also very cute, sometimes sleeping at your feet, sometimes climbing on you." },
-      { speaker: "刘小雪", hanzi: "你们把它照顾得真好。", pinyin: "Nǐmen bǎ tā zhàogù de zhēn hǎo.", uz: "Siz unga juda yaxshi g'amxo'rlik qilibsiz.", ru: "Вы так хорошо о нем заботитесь.", en: "You take really good care of it." },
-      { speaker: "服务员", hanzi: "它就好像我们的孩子，我们照顾它，它也认得我们了。", pinyin: "Tā jiù hǎoxiàng wǒmen de háizi, wǒmen zhàogù tā, tā yě rènde wǒmen le.", uz: "U xuddi bizning farzandimizga o'xshaydi, biz unga g'amxo'rlik qilamiz, u ham bizni taniydi.", ru: "Он как наш ребенок, мы заботимся о нем, и он тоже узнает нас.", en: "It's like our child, we take care of it, and it recognizes us too." },
-      { speaker: "刘小雪", hanzi: "妈妈，我们家也养一只小猫吧。", pinyin: "Māma, wǒmen jiā yě yǎng yì zhī xiǎomāo ba.", uz: "Oyi, bizning uyda ham bitta mushukcha boqaylik.", ru: "Мама, давай тоже заведем котенка.", en: "Mom, let's keep a kitten in our house too." },
-      { speaker: "王一雪", hanzi: "咱们没时间照顾，还是别养了，我周末带你们去北京动物园看动物吧。", pinyin: "Zánmen méi shíjiān zhàogù, háishì bié yǎng le, wǒ zhōumò dài nǐmen qù Běijīng dòngwùyuán kàn dòngwù ba.", uz: "Bizda qarab turishga vaqt yo'q, yaxshisi boqmay qo'yaqolaylik, men dam olish kunlari sizlarni Pekin hayvonot bog'iga hayvonlarni ko'rishga olib boraman.", ru: "У нас нет времени заботиться, лучше не заводить, в выходные я отвезу вас в Пекинский зоопарк посмотреть на животных.", en: "We don't have time to take care of it, better not keep one. I'll take you to the Beijing Zoo to see animals this weekend." }
-    ]
-  },
-  {
-    title: { uz: "2-Matn: Hayvonot bog'ida", ru: "Текст 2: В зоопарке", en: "Text 2: At the zoo" },
-    lines: [
-      { speaker: "刘小明", hanzi: "妈妈，大熊猫这个名字很奇怪，它们跟猫有什么关系？", pinyin: "Māma, dàxióngmāo zhège míngzi hěn qíguài, tāmen gēn māo yǒu shénme guānxi?", uz: "Oyi, katta panda bu ism juda g'alati, ularning mushukka qanday aloqasi bor?", ru: "Мама, название большая панда очень странное, какое отношение они имеют к кошкам?", en: "Mom, the name giant panda is very strange, what is their relationship with cats?" },
-      { speaker: "王一雪", hanzi: "这个问题问得好，它们跟猫没什么关系，其实应该叫大猫熊。", pinyin: "Zhège wèntí wèn de hǎo, tāmen gēn māo méi shénme guānxi, qíshí yīnggāi jiào dà māoxióng.", uz: "Bu savolni yaxshi berding, ularning mushukka hech qanday aloqasi yo'q, aslida katta mushuk-ayiq deb atash kerak.", ru: "Хороший вопрос, они не имеют ничего общего с кошками, на самом деле их следует называть большими кошками-медведями.", en: "That's a good question. They have nothing to do with cats, actually they should be called giant cat-bears." },
-      { speaker: "刘小明", hanzi: "大熊猫为什么只吃竹子不吃肉？", pinyin: "Dàxióngmāo wèishénme zhǐ chī zhúzi bù chī ròu?", uz: "Nima uchun katta pandalar faqat bambuk yeydi, go'sht yemaydi?", ru: "Почему большие панды едят только бамбук и не едят мясо?", en: "Why do giant pandas only eat bamboo and not meat?" },
-      { speaker: "王一雪", hanzi: "它们跟人一样，也可以吃肉，但是对肉不感兴趣。", pinyin: "Tāmen gēn rén yíyàng, yě kěyǐ chī ròu, dànshì duì ròu bù gǎn xìngqù.", uz: "Ular ham odamlar kabi go'sht yeyishi mumkin, lekin go'shtga qiziqmaydi.", ru: "Они, как и люди, тоже могут есть мясо, но не интересуются им.", en: "They are like humans, they can also eat meat, but they are not interested in it." },
-      { speaker: "刘小明", hanzi: "大熊猫为什么是中国的国宝？", pinyin: "Dàxióngmāo wèishénme shì Zhōngguó de guóbǎo?", uz: "Nima uchun katta panda Xitoyning milliy boyligi hisoblanadi?", ru: "Почему большая панда является национальным достоянием Китая?", en: "Why is the giant panda China's national treasure?" },
-      { speaker: "王一雪", hanzi: "全世界只有中国有野生大熊猫，中国是大熊猫的家。", pinyin: "Quán shìjiè zhǐyǒu Zhōngguó yǒu yěshēng dàxióngmāo, Zhōngguó shì dàxióngmāo de jiā.", uz: "Butun dunyoda faqat Xitoyda yovvoyi katta pandalar bor, Xitoy katta pandalarning uyidir.", ru: "Во всем мире только в Китае есть дикие большие панды, Китай - родина больших панд.", en: "In the whole world, only China has wild giant pandas. China is the home of the giant panda." },
-      { speaker: "刘小明", hanzi: "我听说有的熊猫出国了，他们去哪儿了？", pinyin: "Wǒ tīngshuō yǒude xióngmāo chūguó le, tāmen qù nǎr le?", uz: "Eshitishimcha, ba'zi pandalar chet elga ketibdi, ular qayerga ketishdi?", ru: "Я слышал, что некоторые панды уехали за границу, куда они отправились?", en: "I heard that some pandas have gone abroad, where did they go?" },
-      { speaker: "王一雪", hanzi: "关于这个问题，我得慢慢给你讲。", pinyin: "Guānyú zhège wèntí, wǒ děi mànman gěi nǐ jiǎng.", uz: "Bu masala haqida men senga sekin tushuntirib berishim kerak.", ru: "Об этом вопросе я должна рассказать тебе медленно.", en: "About this question, I have to explain it to you slowly." },
-      { speaker: "刘小雪", hanzi: "弟弟，你真是“十万个为什么”。", pinyin: "Dìdi, nǐ zhēn shì 'shí wàn gè wèishénme'.", uz: "Uka, sen rostdan ham 'yuz mingta nima uchun'san.", ru: "Братик, ты действительно 'сто тысяч почему'.", en: "Brother, you really are a 'hundred thousand whys'." }
-    ]
-  },
-  {
-    title: { uz: "3-Matn: Panda uyida", ru: "Текст 3: В доме панды", en: "Text 3: At the Panda House" },
-    lines: [
-      { speaker: "刘小雪", hanzi: "这只大熊猫一会儿爬上去，一会儿跳下来，可爱极了！", pinyin: "Zhè zhī dàxióngmāo yíhuìr pá shàngqù, yíhuìr tiào xiàlái, kě'ài jí le!", uz: "Bu katta panda goh tepaga chiqadi, goh pastga sakraydi, juda yoqimtoy!", ru: "Эта большая панда то забирается наверх, то спрыгивает вниз, как мило!", en: "This giant panda climbs up and then jumps down, so cute!" },
-      { speaker: "王一雪", hanzi: "它好像还没吃饱，站起来张着嘴找吃的呢。", pinyin: "Tā hǎoxiàng hái méi chībǎo, zhàn qǐlái zhāngzhe zuǐ zhǎo chī de ne.", uz: "U hali to'ymaganga o'xshaydi, o'rnidan turib og'zini ochib yegulik qidiryapti.", ru: "Кажется, он еще не наелся, встал и с открытым ртом ищет еду.", en: "It seems it hasn't eaten full yet, standing up with its mouth open looking for food." },
-      { speaker: "刘小雪", hanzi: "它身边那只熊猫半天没动，是不是在睡觉呢？", pinyin: "Tā shēnbiān nà zhī xióngmāo bàntiān méi dòng, shìbushì zài shuìjiào ne?", uz: "Uning yonidagi panda ancha vaqtdan beri qimirlamadi, u uxlayaptimi?", ru: "Панда рядом с ним долгое время не двигается, спит ли она?", en: "The panda next to it hasn't moved for a long time, is it sleeping?" },
-      { speaker: "王一雪", hanzi: "我看不见它的脸，可能是吧。一般来说，熊猫每天要睡很多次觉。", pinyin: "Wǒ kàn bú jiàn tā de liǎn, kěnéng shì ba. Yìbān lái shuō, xióngmāo měitiān yào shuì hěn duō cì jiào.", uz: "Men uning yuzini ko'rmayapman, balki shundaydir. Umuman olganda, pandalar har kuni ko'p marta uxlashadi.", ru: "Я не вижу его лица, возможно. Вообще говоря, панды спят много раз в день.", en: "I can't see its face, maybe it is. Generally speaking, pandas sleep many times a day." },
-      { speaker: "刘小雪", hanzi: "对，除了睡觉以外，很多时间都在吃东西。", pinyin: "Duì, chúle shuìjiào yǐwài, hěn duō shíjiān dōu zài chī dōngxi.", uz: "To'g'ri, uxlashdan tashqari, ko'p vaqtini ovqat yeyish bilan o'tkazadi.", ru: "Да, кроме сна, много времени проводят за едой.", en: "Yes, besides sleeping, a lot of time is spent eating." },
-      { speaker: "刘小明", hanzi: "大熊猫的生活真舒服啊！", pinyin: "Dàxióngmāo de shēnghuó zhēn shūfu a!", uz: "Katta pandaning hayoti juda qulay-a!", ru: "Жизнь большой панды действительно комфортна!", en: "The life of a giant panda is really comfortable!" },
-      { speaker: "刘小雪", hanzi: "妈妈，您帮我和这两只大熊猫照一张照片吧。", pinyin: "Māma, nín bāng wǒ hé zhè liǎng zhī dàxióngmāo zhào yì zhāng zhàopiàn ba.", uz: "Oyi, menga shu ikkita katta panda bilan rasmga tushishga yordam bering.", ru: "Мама, помогите мне сфотографироваться с этими двумя большими пандами.", en: "Mom, please help me take a picture with these two giant pandas." }
-    ]
-  },
-  {
-    title: { uz: "4-Matn: Kundalik", ru: "Текст 4: Дневник", en: "Text 4: Diary" },
-    lines: [
-      { speaker: "王一雪", hanzi: "今天我带小雪和小明去动物园玩了。北京动物园是中国很有名的动物园，里面有非常多的动物，当然，大人和孩子最喜爱的还是大熊猫。每天有很多游客去熊猫馆，他们带着相机去给可爱的大熊猫拍照。动物园早上七点半开门，晚上七点关门，冬天比夏天游客少，所以也比平时早关门一个小时。如果第一次来北京旅游，跟家人一起去北京动物园是个不错的选择。", pinyin: "Jīntiān wǒ dài Xiǎoxuě hé Xiǎomíng qù dòngwùyuán wán le. Běijīng dòngwùyuán shì Zhōngguó hěn yǒumíng de dòngwùyuán, lǐmiàn yǒu fēicháng duō de dòngwù, dāngrán, dàren hé háizi zuì xǐ'ài de háishì dàxióngmāo. Měitiān yǒu hěn duō yóukè qù xióngmāoguǎn, tāmen dàizhe xiàngjī qù gěi kě'ài de dàxióngmāo pāizhào. Dòngwùyuán zǎoshang qī diǎn bàn kāimén, wǎnshang qī diǎn guānmén, dōngtiān bǐ xiàtiān yóukè shǎo, suǒyǐ yě bǐ píngshí zǎo guānmén yí gè xiǎoshí. Rúguǒ dì yī cì lái Běijīng lǚyóu, gēn jiārén yìqǐ qù Běijīng dòngwùyuán shì ge búcuò de xuǎnzé.", uz: "Bugun men Syaosyue va Syaominni hayvonot bog'iga o'ynashga olib bordim. Pekin hayvonot bog'i Xitoydagi juda mashhur hayvonot bog'i bo'lib, uning ichida juda ko'p hayvonlar bor, albatta, kattalar va bolalar eng yaxshi ko'radigan hayvon baribir katta pandadir. Har kuni panda uyiga ko'plab sayyohlar boradi, ular yoqimtoy pandalarni suratga olish uchun kameralarini olib borishadi. Hayvonot bog'i ertalab yettiyu o'ttizda ochiladi, kechqurun yettida yopiladi, qishda yozga qaraganda sayyohlar kamroq, shuning uchun ham odatdagidan bir soat erta yopiladi. Agar Pekinga birinchi marta sayohatga kelsangiz, oilangiz bilan Pekin hayvonot bog'iga borish yaxshi tanlovdir.", ru: "Сегодня я водила Сяосюэ и Сяомина в зоопарк. Пекинский зоопарк - очень известный зоопарк в Китае, там очень много животных, конечно, больше всего взрослым и детям нравится большая панда. Каждый день в павильон панд приходит много туристов, они берут с собой камеры, чтобы сфотографировать милых больших панд. Зоопарк открывается в 7:30 утра и закрывается в 7:00 вечера, зимой туристов меньше, чем летом, поэтому он также закрывается на час раньше обычного. Если вы впервые приехали в Пекин, пойти в Пекинский зоопарк с семьей - хороший выбор.", en: "Today I took Xiaoxue and Xiaoming to play at the zoo. Beijing Zoo is a very famous zoo in China, with a very large number of animals inside. Of course, what adults and children love the most is still the giant panda. Every day many tourists go to the panda house, bringing their cameras to take pictures of the cute giant pandas. The zoo opens at 7:30 am and closes at 7:00 pm. There are fewer tourists in winter than in summer, so it also closes an hour earlier than usual. If you are traveling to Beijing for the first time, going to the Beijing Zoo with your family is a good choice." }
-    ]
-  }
-];
+        const dialogues = [
+          {
+            title: { uz: "1-Matn: Uy hayvonlari do'konida", ru: "Текст 1: В зоомагазине", en: "Text 1: At a pet adoption center" },
+            lines: [
+              { speaker: "刘小雪", hanzi: "这只小猫你们养了多久了？", pinyin: "Zhè zhī xiǎomāo nǐmen yǎng le duōjiǔ le?", uz: "Bu mushukchani qancha vaqtdan beri boqyapsizlar?", ru: "Как долго вы держите этого котенка?", en: "How long have you been raising this kitten?" },
+              { speaker: "服务员", hanzi: "已经一年多了。第一天看见它的时候，它又脏又小。现在它变得又干净又漂亮了。", pinyin: "Yǐjīng yī nián duō le. Dì yī tiān kànjiàn tā de shíhou, tā yòu zāng yòu xiǎo. Xiànzài tā biànde yòu gānjìng yòu piàoliang le.", uz: "Bir yildan oshdi. Uni birinchi kun ko'rganimizda, u ham iflos, ham kichkina edi. Hozir u ham toza, ham chiroyli bo'lib qoldi.", ru: "Уже больше года. Когда мы увидели его в первый день, он был грязным и маленьким. Сейчас он стал чистым и красивым.", en: "It's been over a year. When we first saw it, it was dirty and small. Now it has become clean and beautiful." },
+              { speaker: "服务员", hanzi: "是啊。它还特别可爱，一会儿在你脚边睡觉，一会儿在你身上爬。", pinyin: "Shì a. Tā hái tèbié kě'ài, yíhuìr zài nǐ jiǎo biān shuìjiào, yíhuìr zài nǐ shēnshang pá.", uz: "Shunday. U yana juda yoqimtoy, goh oyog'ingiz yonida uxlaydi, goh ustingizga chiqadi.", ru: "Да. Он также очень милый, то спит у ваших ног, то карабкается по вам.", en: "Yes. It's also very cute, sometimes sleeping at your feet, sometimes climbing on you." },
+              { speaker: "刘小雪", hanzi: "你们把它照顾得真好。", pinyin: "Nǐmen bǎ tā zhàogù de zhēn hǎo.", uz: "Siz unga juda yaxshi g'amxo'rlik qilibsiz.", ru: "Вы так хорошо о нем заботитесь.", en: "You take really good care of it." },
+              { speaker: "服务员", hanzi: "它就好像我们的孩子，我们照顾它，它也认得我们了。", pinyin: "Tā jiù hǎoxiàng wǒmen de háizi, wǒmen zhàogù tā, tā yě rènde wǒmen le.", uz: "U xuddi bizning farzandimizga o'xshaydi, biz unga g'amxo'rlik qilamiz, u ham bizni taniydi.", ru: "Он как наш ребенок, мы заботимся о нем, и он тоже узнает нас.", en: "It's like our child, we take care of it, and it recognizes us too." },
+              { speaker: "刘小雪", hanzi: "妈妈，我们家也养一只小猫吧。", pinyin: "Māma, wǒmen jiā yě yǎng yì zhī xiǎomāo ba.", uz: "Oyi, bizning uyda ham bitta mushukcha boqaylik.", ru: "Мама, давай тоже заведем котенка.", en: "Mom, let's keep a kitten in our house too." },
+              { speaker: "王一雪", hanzi: "咱们没时间照顾，还是别养了，我周末带你们去北京动物园看动物吧。", pinyin: "Zánmen méi shíjiān zhàogù, háishì bié yǎng le, wǒ zhōumò dài nǐmen qù Běijīng dòngwùyuán kàn dòngwù ba.", uz: "Bizda qarab turishga vaqt yo'q, yaxshisi boqmay qo'yaqolaylik, men dam olish kunlari sizlarni Pekin hayvonot bog'iga hayvonlarni ko'rishga olib boraman.", ru: "У нас нет времени заботиться, лучше не заводить, в выходные я отвезу вас в Пекинский зоопарк посмотреть на животных.", en: "We don't have time to take care of it, better not keep one. I'll take you to the Beijing Zoo to see animals this weekend." }
+            ]
+          },
+          {
+            title: { uz: "2-Matn: Hayvonot bog'ida", ru: "Текст 2: В зоопарке", en: "Text 2: At the zoo" },
+            lines: [
+              { speaker: "刘小明", hanzi: "妈妈，大熊猫这个名字很奇怪，它们跟猫有什么关系？", pinyin: "Māma, dàxióngmāo zhège míngzi hěn qíguài, tāmen gēn māo yǒu shénme guānxi?", uz: "Oyi, katta panda bu ism juda g'alati, ularning mushukka qanday aloqasi bor?", ru: "Мама, название большая панда очень странное, какое отношение они имеют к кошкам?", en: "Mom, the name giant panda is very strange, what is their relationship with cats?" },
+              { speaker: "王一雪", hanzi: "这个问题问得好，它们跟猫没什么关系，其实应该叫大猫熊。", pinyin: "Zhège wèntí wèn de hǎo, tāmen gēn māo méi shénme guānxi, qíshí yīnggāi jiào dà māoxióng.", uz: "Bu savolni yaxshi berding, ularning mushukka hech qanday aloqasi yo'q, aslida katta mushuk-ayiq deb atash kerak.", ru: "Хороший вопрос, они не имеют ничего общего с кошками, на самом деле их следует называть большими кошками-медведями.", en: "That's a good question. They have nothing to do with cats, actually they should be called giant cat-bears." },
+              { speaker: "刘小明", hanzi: "大熊猫为什么只吃竹子不吃肉？", pinyin: "Dàxióngmāo wèishénme zhǐ chī zhúzi bù chī ròu?", uz: "Nima uchun katta pandalar faqat bambuk yeydi, go'sht yemaydi?", ru: "Почему большие панды едят только бамбук и не едят мясо?", en: "Why do giant pandas only eat bamboo and not meat?" },
+              { speaker: "王一雪", hanzi: "它们跟人一样，也可以吃肉，但是对肉不感兴趣。", pinyin: "Tāmen gēn rén yíyàng, yě kěyǐ chī ròu, dànshì duì ròu bù gǎn xìngqù.", uz: "Ular ham odamlar kabi go'sht yeyishi mumkin, lekin go'shtga qiziqmaydi.", ru: "Они, как и люди, тоже могут есть мясо, но не интересуются им.", en: "They are like humans, they can also eat meat, but they are not interested in it." },
+              { speaker: "刘小明", hanzi: "大熊猫为什么是中国的国宝？", pinyin: "Dàxióngmāo wèishénme shì Zhōngguó de guóbǎo?", uz: "Nima uchun katta panda Xitoyning milliy boyligi hisoblanadi?", ru: "Почему большая панда является национальным достоянием Китая?", en: "Why is the giant panda China's national treasure?" },
+              { speaker: "王一雪", hanzi: "全世界只有中国有野生大熊猫，中国是大熊猫的家。", pinyin: "Quán shìjiè zhǐyǒu Zhōngguó yǒu yěshēng dàxióngmāo, Zhōngguó shì dàxióngmāo de jiā.", uz: "Butun dunyoda faqat Xitoyda yovvoyi katta pandalar bor, Xitoy katta pandalarning uyidir.", ru: "Во всем мире только в Китае есть дикие большие панды, Китай - родина больших панд.", en: "In the whole world, only China has wild giant pandas. China is the home of the giant panda." },
+              { speaker: "刘小明", hanzi: "我听说有的熊猫出国了，他们去哪儿了？", pinyin: "Wǒ tīngshuō yǒude xióngmāo chūguó le, tāmen qù nǎr le?", uz: "Eshitishimcha, ba'zi pandalar chet elga ketibdi, ular qayerga ketishdi?", ru: "Я слышал, что некоторые панды уехали за границу, куда они отправились?", en: "I heard that some pandas have gone abroad, where did they go?" },
+              { speaker: "王一雪", hanzi: "关于这个问题，我得慢慢给你讲。", pinyin: "Guānyú zhège wèntí, wǒ děi mànman gěi nǐ jiǎng.", uz: "Bu masala haqida men senga sekin tushuntirib berishim kerak.", ru: "Об этом вопросе я должна рассказать тебе медленно.", en: "About this question, I have to explain it to you slowly." },
+              { speaker: "刘小雪", hanzi: "弟弟，你真是“十万个为什么”。", pinyin: "Dìdi, nǐ zhēn shì 'shí wàn gè wèishénme'.", uz: "Uka, sen rostdan ham 'yuz mingta nima uchun'san.", ru: "Братик, ты действительно 'сто тысяч почему'.", en: "Brother, you really are a 'hundred thousand whys'." }
+            ]
+          },
+          {
+            title: { uz: "3-Matn: Panda uyida", ru: "Текст 3: В доме панды", en: "Text 3: At the Panda House" },
+            lines: [
+              { speaker: "刘小雪", hanzi: "这只大熊猫一会儿爬上去，一会儿跳下来，可爱极了！", pinyin: "Zhè zhī dàxióngmāo yíhuìr pá shàngqù, yíhuìr tiào xiàlái, kě'ài jí le!", uz: "Bu katta panda goh tepaga chiqadi, goh pastga sakraydi, juda yoqimtoy!", ru: "Эта большая панда то забирается наверх, то спрыгивает вниз, как мило!", en: "This giant panda climbs up and then jumps down, so cute!" },
+              { speaker: "王一雪", hanzi: "它好像还没吃饱，站起来张着嘴找吃的呢。", pinyin: "Tā hǎoxiàng hái méi chībǎo, zhàn qǐlái zhāngzhe zuǐ zhǎo chī de ne.", uz: "U hali to'ymaganga o'xshaydi, o'rnidan turib og'zini ochib yegulik qidiryapti.", ru: "Кажется, он еще не наелся, встал и с открытым ртом ищет еду.", en: "It seems it hasn't eaten full yet, standing up with its mouth open looking for food." },
+              { speaker: "刘小雪", hanzi: "它身边那只熊猫半天没动，是不是在睡觉呢？", pinyin: "Tā shēnbiān nà zhī xióngmāo bàntiān méi dòng, shìbushì zài shuìjiào ne?", uz: "Uning yonidagi panda ancha vaqtdan beri qimirlamadi, u uxlayaptimi?", ru: "Панда рядом с ним долгое время не двигается, спит ли она?", en: "The panda next to it hasn't moved for a long time, is it sleeping?" },
+              { speaker: "王一雪", hanzi: "我看不见它的脸，可能是吧。一般来说，熊猫每天要睡很多次觉。", pinyin: "Wǒ kàn bú jiàn tā de liǎn, kěnéng shì ba. Yìbān lái shuō, xióngmāo měitiān yào shuì hěn duō cì jiào.", uz: "Men uning yuzini ko'rmayapman, balki shundaydir. Umuman olganda, pandalar har kuni ko'p marta uxlashadi.", ru: "Я не вижу его лица, возможно. Вообще говоря, панды спят много раз в день.", en: "I can't see its face, maybe it is. Generally speaking, pandas sleep many times a day." },
+              { speaker: "刘小雪", hanzi: "对，除了睡觉以外，很多时间都在吃东西。", pinyin: "Duì, chúle shuìjiào yǐwài, hěn duō shíjiān dōu zài chī dōngxi.", uz: "To'g'ri, uxlashdan tashqari, ko'p vaqtini ovqat yeyish bilan o'tkazadi.", ru: "Да, кроме сна, много времени проводят за едой.", en: "Yes, besides sleeping, a lot of time is spent eating." },
+              { speaker: "刘小明", hanzi: "大熊猫的生活真舒服啊！", pinyin: "Dàxióngmāo de shēnghuó zhēn shūfu a!", uz: "Katta pandaning hayoti juda qulay-a!", ru: "Жизнь большой панды действительно комфортна!", en: "The life of a giant panda is really comfortable!" },
+              { speaker: "刘小雪", hanzi: "妈妈，您帮我和这两只大熊猫照一张照片吧。", pinyin: "Māma, nín bāng wǒ hé zhè liǎng zhī dàxióngmāo zhào yì zhāng zhàopiàn ba.", uz: "Oyi, menga shu ikkita katta panda bilan rasmga tushishga yordam bering.", ru: "Мама, помогите мне сфотографироваться с этими двумя больших пандами.", en: "Mom, please help me take a picture with these two giant pandas." }
+            ]
+          },
+          {
+            title: { uz: "4-Matn: Kundalik", ru: "Текст 4: Дневник", en: "Text 4: Diary" },
+            lines: [
+              { speaker: "王一雪", hanzi: "今天我带小雪和小明去动物园玩了。北京动物园是中国很有名的动物园，里面有非常多的动物，当然，大人和孩子最喜爱的还是大熊猫。每天有很多游客去熊猫馆，他们带着相机去给可爱的大熊猫拍照。动物园早上七点半开门，晚上七点关门，冬天比夏天游客少，所以也比平时早关门一个小时。如果第一次来北京旅游，跟家人一起去北京动物园是个不错的选择。", pinyin: "Jīntiān wǒ dài Xiǎoxuě hé Xiǎomíng qù dòngwùyuán wán le. Běijīng dòngwùyuán shì Zhōngguó hěn yǒumíng de dòngwùyuán, lǐmiàn yǒu fēicháng duō de dòngwù, dāngrán, dàren hé háizi zuì xǐ'ài de háishì dàxióngmāo. Měitiān yǒu hěn duō yóukè qù xióngmāoguǎn, tāmen dàizhe xiàngjī qù gěi kě'ài de dàxióngmāo pāizhào. Dòngwùyuán zǎoshang qī diǎn bàn kāimén, wǎnshang qī diǎn guānmén, dōngtiān bǐ xiàtiān yóukè shǎo, suǒyǐ yě bǐ píngshí zǎo guānmén yí gè xiǎoshí. Rúguǒ dì yī cì lái Běijīng lǚyóu, gēn jiārén yìqǐ qù Běijīng dòngwùyuán shì ge búcuò de xuǎnzé.", uz: "Bugun men Syaosyue va Syaominni hayvonot bog'iga o'ynashga olib bordim. Pekin hayvonot bog'i Xitoydagi juda mashhur hayvonot bog'i bo'lib, uning ichida juda ko'p hayvonlar bor, albatta, kattalar va bolalar eng yaxshi ko'radigan hayvon baribir katta pandadir. Har kuni panda uyiga ko'plab sayyohlar boradi, ular yoqimtoy pandalarni suratga olish uchun kameralarini olib borishadi. Hayvonot bog'i ertalab yettiyu o'ttizda ochiladi, kechqurun yettida yopiladi, qishda yozga qaraganda sayyohlar kamroq, shuning uchun ham odatdagidan bir soat erta yopiladi. Agar Pekinga birinchi marta sayohatga kelsangiz, oilangiz bilan Pekin hayvonot bog'iga borish yaxshi tanlovdir.", ru: "Сегодня я водила Сяосюэ и Сяомина в зоопарк. Пекинский зоопарк - очень известный зоопарк в Китае, там очень много животных, конечно, больше всего взрослым и детям нравится большая панда. Каждый день в павильон панд приходит много туристов, они берут с собой камеры, чтобы сфотографировать милых больших панд. Зоопарк открывается в 7:30 утра и закрывается в 7:00 вечера, зимой туристов меньше, чем летом, поэтому он также закрывается на час раньше обычного. Если вы впервые приехали в Пекин, пойти в Пекинский зоопарк с семьей - хороший выбор.", en: "Today I took Xiaoxue and Xiaoming to play at the zoo. Beijing Zoo is a very famous zoo in China, with a very large number of animals inside. Of course, what adults and children love the most is still the giant panda. Every day many tourists go to the panda house, bringing their cameras to take pictures of the cute giant pandas. The zoo opens at 7:30 am and closes at 7:00 pm. There are fewer tourists in winter than in summer, so it also closes an hour earlier than usual. If you are traveling to Beijing for the first time, going to the Beijing Zoo with your family is a good choice." }
+            ]
+          }
+        ];
 
-const grammarPoints = [
-  {
-    title: { zh: "并列复句“一会儿...，一会儿...”", uz: "Qo'shma gap “一会儿...，一会儿...”", ru: "Сложносочиненное предложение “一会儿...，一会儿...”", en: "Coordinate Complex Sentence “一会儿...，一会儿...”" },
-    desc: { uz: "Qisqa vaqt ichida sodir bo'ladigan turli harakatlar yoki navbatma-navbat holatlarni bildiradi.", ru: "Указывает на различные действия, происходящие за короткий период времени, или чередующиеся состояния.", en: "Indicates different actions occurring within a short period, or alternating states." },
-    examples: [
-      { hanzi: "它一会儿在你脚边睡觉，一会儿在你身上爬。", pinyin: "Tā yíhuìr zài nǐ jiǎo biān shuìjiào, yíhuìr zài nǐ shēnshang pá.", uz: "U goh oyog'ingiz yonida uxlaydi, goh ustingizga chiqadi." },
-      { hanzi: "他一会儿进来，一会儿出去，忙得很。", pinyin: "Tā yíhuìr jìnlái, yíhuìr chūqù, máng de hěn.", uz: "U goh kiradi, goh chiqadi, juda band." },
-      { hanzi: "最近天气变化很快，一会儿冷，一会儿热。", pinyin: "Zuìjìn tiānqì biànhuà hěn kuài, yíhuìr lěng, yíhuìr rè.", uz: "Yaqinda ob-havo tez o'zgaryapti, goh sovuq, goh issiq." }
-    ]
-  },
-  {
-    title: { zh: "介词“关于”", uz: "Predlog “关于”", ru: "Предлог “关于”", en: "Preposition “关于”" },
-    desc: { uz: "Mavzuni kiritish uchun otdan oldin keladi (haqida).", ru: "Стоит перед существительным для введения темы (о/об).", en: "Typically followed by a noun to introduce a topic or subject (about)." },
-    examples: [
-      { hanzi: "关于这个问题，我得慢慢给你讲。", pinyin: "Guānyú zhège wèntí, wǒ děi mànman gěi nǐ jiǎng.", uz: "Bu masala haqida men senga sekin tushuntirib berishim kerak." },
-      { hanzi: "关于他的要求，我们还要开会以后再决定。", pinyin: "Guānyú tā de yāoqiú, wǒmen hái yào kāihuì yǐhòu zài juédìng.", uz: "Uning talabi haqida biz majlisdan keyin qaror qabul qilamiz." },
-      { hanzi: "关于比赛的时间，我明天一定告诉大家。", pinyin: "Guānyú bǐsài de shíjiān, wǒ míngtiān yídìng gàosu dàjiā.", uz: "Musobaqa vaqti haqida men ertaga albatta hammaga aytaman." }
-    ]
-  },
-  {
-    title: { zh: "固定短语“一般来说”", uz: "Turg'un ibora “一般来说”", ru: "Устойчивая фраза “一般来说”", en: "Set Phrase “一般来说”" },
-    desc: { uz: "\"Umuman olganda\" yoki \"aksariyat hollarda\" degan ma'noni anglatadi, ko'pincha gap boshida keladi.", ru: "Означает «вообще говоря» или «в большинстве случаев», часто стоит в начале предложения.", en: "Means 'generally speaking' or 'in most cases', often used at the beginning of a sentence." },
-    examples: [
-      { hanzi: "一般来说，熊猫每天要睡很多次觉。", pinyin: "Yìbān lái shuō, xióngmāo měitiān yào shuì hěn duō cì jiào.", uz: "Umuman olganda, panda har kuni ko'p marta uxlaydi." },
-      { hanzi: "一般来说，这种树每年开一次花。", pinyin: "Yìbān lái shuō, zhè zhǒng shù měi nián kāi yí cì huā.", uz: "Umuman olganda, bu turdagi daraxt yiliga bir marta gullaydi." },
-      { hanzi: "一般来说，学习外语需要多练习。", pinyin: "Yìbān lái shuō, xuéxí wàiyǔ xūyào duō liànxí.", uz: "Umuman olganda, chet tilini o'rganish ko'p mashq qilishni talab qiladi." }
-    ]
-  },
-  {
-    title: { zh: "比较句 (11)", uz: "Qiyoslash gaplari (11)", ru: "Сравнительные предложения (11)", en: "Comparative Sentences (11)" },
-    desc: { uz: "Tuzilishi: A 比 B + 多/少/早/晚 + Fe'l + Miqdor so'z birikmasi.", ru: "Структура: A 比 B + 多/少/早/晚 + Глагол + Число-Счетное слово-Существительное.", en: "Structure: A 比 B + 多/少/早/晚 + Verb + Numeral-Measure Word Phrase." },
-    examples: [
-      { hanzi: "冬天比夏天早关门一个小时。", pinyin: "Dōngtiān bǐ xiàtiān zǎo guānmén yí gè xiǎoshí.", uz: "Qishda yozga qaraganda bir soat erta yopiladi." },
-      { hanzi: "哥哥比弟弟多吃了三个饺子。", pinyin: "Gēge bǐ dìdi duō chī le sān gè jiǎozi.", uz: "Akasi ukasidan uchta chuchvara ko'p yedi." },
-      { hanzi: "我比他晚到了十分钟。", pinyin: "Wǒ bǐ tā wǎn dào le shí fēnzhōng.", uz: "Men undan o'n daqiqa kech keldim." }
-    ]
-  }
-];
+        const grammarPoints = [
+          {
+            title: { zh: "并列复句“一会儿...，一会儿...”", uz: "Qo'shma gap “一会儿...，一会儿...”", ru: "Сложносочиненное предложение “一会儿...，一会儿...”", en: "Coordinate Complex Sentence “一会儿...，一会儿...”" },
+            desc: { uz: "Qisqa vaqt ichida sodir bo'ladigan turli harakatlar yoki navbatma-navbat holatlarni bildiradi.", ru: "Указывает на различные действия, происходящие за короткий период времени, или чередующиеся состояния.", en: "Indicates different actions occurring within a short period, or alternating states." },
+            examples: [
+              { hanzi: "它一会儿在你脚边睡觉，一会儿在你身上爬。", pinyin: "Tā yíhuìr zài nǐ jiǎo biān shuìjiào, yíhuìr zài nǐ shēnshang pá.", uz: "U goh oyog'ingiz yonida uxlaydi, goh ustingizga chiqadi." },
+              { hanzi: "他一会儿进来，一会儿出去，忙得很。", pinyin: "Tā yíhuìr jìnlái, yíhuìr chūqù, máng de hěn.", uz: "U goh kiradi, goh chiqadi, juda band." },
+              { hanzi: "最近天气变化很快，一会儿冷，一会儿热。", pinyin: "Zuìjìn tiānqì biànhuà hěn kuài, yíhuìr lěng, yíhuìr rè.", uz: "Yaqinda ob-havo tez o'zgaryapti, goh sovuq, goh issiq." }
+            ]
+          },
+          {
+            title: { zh: "介词“关于”", uz: "Predlog “关于”", ru: "Предлог “关于”", en: "Preposition “关于”" },
+            desc: { uz: "Mavzuni kiritish uchun otdan oldin keladi (haqida).", ru: "Стоит перед существительным для введения темы (о/об).", en: "Typically followed by a noun to introduce a topic or subject (about)." },
+            examples: [
+              { hanzi: "关于这个问题，我得慢慢给你讲。", pinyin: "Guānyú zhège wèntí, wǒ děi mànman gěi nǐ jiǎng.", uz: "Bu masala haqida men senga sekin tushuntirib berishim kerak." },
+              { hanzi: "关于他的要求，我们还要开会以后再决定。", pinyin: "Guānyú tā de yāoqiú, wǒmen hái yào kāihuì yǐhòu zài juédìng.", uz: "Uning talabi haqida biz majlisdan keyin qaror qabul qilamiz." },
+              { hanzi: "关于比赛的时间，我明天一定告诉大家。", pinyin: "Guānyú bǐsài de shíjiān, wǒ míngtiān yídìng gàosu dàjiā.", uz: "Musobaqa vaqti haqida men ertaga albatta hammaga aytaman." }
+            ]
+          },
+          {
+            title: { zh: "固定短语“一般来说”", uz: "Turg'un ibora “一般来说”", ru: "Устойчивая фраза “一般来说”", en: "Set Phrase “一般来说”" },
+            desc: { uz: "\"Umuman olganda\" yoki \"aksariyat hollarda\" degan ma'noni anglatadi, ko'pincha gap boshida keladi.", ru: "Означает «вообще говоря» или «в большинстве случаев», часто стоит в начале предложения.", en: "Means 'generally speaking' or 'in most cases', often used at the beginning of a sentence." },
+            examples: [
+              { hanzi: "一般来说，熊猫每天要睡很多次觉。", pinyin: "Yìbān lái shuō, xióngmāo měitiān yào shuì hěn duō cì jiào.", uz: "Umuman olganda, panda har kuni ko'p marta uxlaydi." },
+              { hanzi: "一般来说，这种树每年开一次花。", pinyin: "Yìbān lái shuō, zhè zhǒng shù měi nián kāi yí cì huā.", uz: "Umuman olganda, bu turdagi daraxt yiliga bir marta gullaydi." },
+              { hanzi: "一般来说，学习外语需要多练习。", pinyin: "Yìbān lái shuō, xuéxí wàiyǔ xūyào duō liànxí.", uz: "Umuman olganda, chet tilini o'rganish ko'p mashq qilishni talab qiladi." }
+            ]
+          },
+          {
+            title: { zh: "比较句 (11)", uz: "Qiyoslash gaplari (11)", ru: "Сравнительные предложения (11)", en: "Comparative Sentences (11)" },
+            desc: { uz: "Tuzilishi: A 比 B + 多/少/早/晚 + Fe'l + Miqdor so'z birikmasi.", ru: "Структура: A 比 B + 多/少/早/晚 + Глагол + Число-Счетное слово-Существительное.", en: "Structure: A 比 B + 多/少/早/晚 + Verb + Numeral-Measure Word Phrase." },
+            examples: [
+              { hanzi: "冬天比夏天早关门一个小时。", pinyin: "Dōngtiān bǐ xiàtiān zǎo guānmén yí gè xiǎoshí.", uz: "Qishda yozga qaraganda bir soat erta yopiladi." },
+              { hanzi: "哥哥比弟弟多吃了三个饺子。", pinyin: "Gēge bǐ dìdi duō chī le sān gè jiǎozi.", uz: "Akasi ukasidan uchta chuchvara ko'p yedi." },
+              { hanzi: "我比他晚到了十分钟。", pinyin: "Wǒ bǐ tā wǎn dào le shí fēnzhōng.", uz: "Men undan o'n daqiqa kech keldim." }
+            ]
+          }
+        ];
 
-const fillInBlanksData = [
-  { q: "小猫看到妈妈后马上____开嘴要吃的。", options: ["照顾", "张", "饱", "奇怪"], a: "张" },
-  { q: "这个电影介绍了怎么____离开爸爸妈妈的小动物。", options: ["动物", "脏", "关于", "照顾"], a: "照顾" },
-  { q: "这只大熊猫没吃____，你看它还在找吃的东西呢。", options: ["饱", "张", "全", "动物"], a: "饱" },
-  { q: "这个饭馆的桌子这么____，碗也不干净，咱们换一家吧。", options: ["脸", "可爱", "脏", "奇怪"], a: "脏" },
-  { q: "这只鸟好像飞不起来，而且吃东西的时候看起来也很____。", options: ["全", "奇怪", "大人", "动物"], a: "奇怪" },
-  { q: "我的手机不见了，我找了____也没找到。", options: ["半天", "周末", "其实", "一会儿"], a: "半天" },
-  { q: "我忘了名字，是一本____动物的书。", options: ["关于", "好像", "其实", "全"], a: "关于" },
-  { q: "这只小猫在小区里好几天了，是不是找不到家了？我____它，这是我邻居家的小猫。", options: ["喜爱", "认得", "照顾", "好像"], a: "认得" },
-  { q: "如果天气好，我____带孩子去公园里玩。", options: ["一般", "全", "其实", "关于"], a: "一般" }, // general inferred from 一半来说
-  { q: "你怎么又去动物园了？____我也不想去，但是妈妈希望我和弟弟一起去。", options: ["关于", "其实", "好像", "一会儿"], a: "其实" },
-  { q: "她的____冻得红红的。", options: ["脚", "眼睛", "脸", "耳朵"], a: "脸" },
-  { q: "世界上____大熊猫的数量越来越少了。", options: ["野生", "可爱", "脏", "奇怪"], a: "野生" },
-  { q: "这个____你打算做什么？", options: ["半天", "周末", "身边", "一会儿"], a: "周末" },
-  { q: "孩子们最喜欢去____看狮子和老虎。", options: ["身边", "动物园", "动物", "周末"], a: "动物园" },
-  { q: "熊猫是中国的国宝，也是一种非常可爱的____。", options: ["大人", "野生", "竹子", "动物"], a: "动物" },
-  { q: "全世界只有中国有____大熊猫。", options: ["野生", "可爱", "脏", "奇怪"], a: "野生" },
-  { q: "大熊猫最喜欢吃的是____。", options: ["脸", "脚", "竹子", "国宝"], a: "竹子" },
-  { q: "她一个人在国外，没有人____她。", options: ["喜爱", "认得", "照顾", "张"], a: "照顾" }
-];
+        const fillInBlanksData = [
+          { q: "小猫看到妈妈后马上____开嘴要吃的。", options: ["照顾", "张", "饱", "奇怪"], a: "张" },
+          { q: "这个电影介绍了怎么____离开爸爸妈妈的小动物。", options: ["动物", "脏", "关于", "照顾"], a: "照顾" },
+          { q: "这只大熊猫没吃____，你看它还在找吃的东西呢。", options: ["饱", "张", "全", "动物"], a: "饱" },
+          { q: "这个饭馆的桌子这么____，碗也不干净，咱们换一家吧。", options: ["脸", "可爱", "脏", "奇怪"], a: "脏" },
+          { q: "这只鸟好像飞不起来，而且吃东西的时候看起来也很____。", options: ["全", "奇怪", "大人", "动物"], a: "奇怪" },
+          { q: "我的手机不见了，我找了____也没找到。", options: ["半天", "周末", "其实", "一会儿"], a: "半天" },
+          { q: "我忘了名字，是一本____动物的书。", options: ["关于", "好像", "其实", "全"], a: "关于" },
+          { q: "这只小猫在小区里好几天了，是不是找不到家了？我____它，这是我邻居家的小猫。", options: ["喜爱", "认得", "照顾", "好像"], a: "认得" },
+          { q: "如果天气好，我____带孩子去公园里玩。", options: ["一般", "全", "其实", "关于"], a: "一般" },
+          { q: "你怎么又去动物园了？____我也不想去，但是妈妈希望我和弟弟一起去。", options: ["关于", "其实", "好像", "一会儿"], a: "其实" },
+          { q: "她的____冻得红红的。", options: ["脚", "眼睛", "脸", "耳朵"], a: "脸" },
+          { q: "世界上____大熊猫的数量越来越少了。", options: ["野生", "可爱", "脏", "奇怪"], a: "野生" },
+          { q: "这个____你打算做什么？", options: ["半天", "周末", "身边", "一会儿"], a: "周末" },
+          { q: "孩子们最喜欢去____看狮子和老虎。", options: ["身边", "动物园", "动物", "周末"], a: "动物园" },
+          { q: "熊猫是中国的国宝，也是一种非常可爱的____。", options: ["大人", "野生", "竹子", "动物"], a: "动物" },
+          { q: "全世界只有中国有____大熊猫。", options: ["野生", "可爱", "脏", "奇怪"], a: "野生" },
+          { q: "大熊猫最喜欢吃的是____。", options: ["脸", "脚", "竹子", "国宝"], a: "竹子" },
+          { q: "她一个人在国外，没有人____她。", options: ["喜爱", "认得", "照顾", "张"], a: "照顾" }
+        ];
 
+        // --- Helper Functions ---
+        const playAudio = (text) => {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'zh-CN';
+            window.speechSynthesis.speak(utterance);
+          }
+        };
 
-// --- Helper Functions ---
-const playAudio = (text) => {
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'zh-CN';
-    window.speechSynthesis.speak(utterance);
-  }
-};
+        const shuffleArray = (array) => {
+          const newArr = [...array];
+          for (let i = newArr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+          }
+          return newArr;
+        };
 
-const shuffleArray = (array) => {
-  const newArr = [...array];
-  for (let i = newArr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
-  }
-  return newArr;
-};
+        // --- Icons (Inline SVG) ---
+        const IconVolume = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>;
+        const IconBook = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>;
+        const IconMessage = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>;
+        const IconCheckSquare = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>;
+        const IconEdit = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>;
 
+        function Flashcards() {
+          const [index, setIndex] = useState(0);
+          const [isFlipped, setIsFlipped] = useState(false);
+          const card = vocabList[index];
 
-// --- Icons (Inline SVG to avoid dependency issues) ---
-const IconVolume = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>;
-const IconBook = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>;
-const IconMessage = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>;
-const IconCheckSquare = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>;
-const IconEdit = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>;
+          const handleNext = () => {
+            setIsFlipped(false);
+            setTimeout(() => setIndex((prev) => (prev + 1) % vocabList.length), 150);
+          };
+          const handlePrev = () => {
+            setIsFlipped(false);
+            setTimeout(() => setIndex((prev) => (prev - 1 + vocabList.length) % vocabList.length), 150);
+          };
 
-
-// --- Main Component ---
-export default function App() {
-  const [activeTab, setActiveTab] = useState('flashcards');
-
-  return (
-    <div className="min-h-screen bg-slate-950 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-slate-100 font-sans selection:bg-emerald-500/30 overflow-x-hidden flex flex-col">
-      
-      {/* Header */}
-      <header className="pt-10 pb-6 px-6 text-center z-10 relative">
-        <div className="absolute inset-0 bg-blue-500/5 blur-[100px] rounded-full pointer-events-none"></div>
-        <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-3 bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">
-          HSK 3 - 16-Dars
-        </h1>
-        <h2 className="text-lg md:text-xl font-medium text-slate-300">
-          我听说有的熊猫出国了
-        </h2>
-        <p className="mt-2 text-sm text-indigo-300 font-light tracking-wide uppercase">
-          Dilfuza Kāng lǎo shī bilan xitoy tilini o'rganmiz
-        </p>
-      </header>
-
-      {/* Navigation */}
-      <nav className="flex flex-wrap justify-center gap-2 px-4 mb-8 z-10 relative">
-        {[
-          { id: 'flashcards', label: "Lug'at", icon: <IconBook /> },
-          { id: 'dialogues', label: 'Muloqot', icon: <IconMessage /> },
-          { id: 'grammar', label: 'Grammatika', icon: <IconEdit /> },
-          { id: 'vocabTest', label: "Lug'at Testi", icon: <IconCheckSquare /> },
-          { id: 'fillIn', label: "So'zlarni to'ldirish", icon: <IconCheckSquare /> }
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-2 px-4 py-3 rounded-xl transition-all duration-300 backdrop-blur-sm border ${
-              activeTab === tab.id
-                ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300 shadow-[0_0_15px_rgba(16,185,129,0.2)]'
-                : 'bg-white/5 border-white/10 hover:bg-white/10 text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            {tab.icon}
-            <span className="font-medium text-sm">{tab.label}</span>
-          </button>
-        ))}
-      </nav>
-
-      {/* Main Content Area */}
-      <main className="flex-grow flex justify-center items-start px-4 pb-20 w-full max-w-5xl mx-auto z-10 relative">
-        <div className="w-full bg-slate-900/40 backdrop-blur-md border border-white/10 rounded-3xl p-6 md:p-10 shadow-2xl">
-          {activeTab === 'flashcards' && <Flashcards />}
-          {activeTab === 'dialogues' && <Dialogues />}
-          {activeTab === 'grammar' && <Grammar />}
-          {activeTab === 'vocabTest' && <VocabTest />}
-          {activeTab === 'fillIn' && <FillInBlanks />}
-        </div>
-      </main>
-
-      {/* Footer */}
-      <footer className="py-6 text-center text-xs text-slate-500 border-t border-white/5 bg-slate-950/80 backdrop-blur-lg mt-auto z-10 relative">
-        <p>HSK 3 NEW3.0 - Lesson 16</p>
-        <p className="mt-1">© 2026 Dilfuza Kāng lǎo shī (telegram@diffila)</p>
-      </footer>
-    </div>
-  );
-}
-
-
-// --- Tab Components ---
-
-function Flashcards() {
-  const [index, setIndex] = useState(0);
-  const [isFlipped, setIsFlipped] = useState(false);
-  const card = vocabList[index];
-
-  const handleNext = () => {
-    setIsFlipped(false);
-    setTimeout(() => setIndex((prev) => (prev + 1) % vocabList.length), 150);
-  };
-  const handlePrev = () => {
-    setIsFlipped(false);
-    setTimeout(() => setIndex((prev) => (prev - 1 + vocabList.length) % vocabList.length), 150);
-  };
-
-  return (
-    <div className="flex flex-col items-center w-full max-w-lg mx-auto">
-      <div className="text-slate-400 mb-4 font-medium tracking-widest text-sm">
-        {index + 1} / {vocabList.length}
-      </div>
-      
-      <div 
-        className="relative w-full h-96 md:h-[420px] cursor-pointer group"
-        style={{ perspective: '1000px' }}
-        onClick={() => setIsFlipped(!isFlipped)}
-      >
-        <div 
-          className="w-full h-full transition-transform duration-500"
-          style={{ 
-            transformStyle: 'preserve-3d', 
-            transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)' 
-          }}
-        >
-          
-          {/* Front (Chinese) */}
-          <div 
-            className="absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700 rounded-3xl flex flex-col items-center justify-center shadow-xl p-6"
-            style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
-          >
-            <button 
-              onClick={(e) => { e.stopPropagation(); playAudio(card.hanzi); }}
-              className="absolute top-4 right-4 p-3 bg-slate-700/50 hover:bg-emerald-500/30 text-emerald-400 rounded-full transition-colors"
-            >
-              <IconVolume />
-            </button>
-            <h2 className="text-7xl md:text-8xl font-medium text-white mb-6 drop-shadow-md">{card.hanzi}</h2>
-          </div>
-
-          {/* Back (Translations) */}
-          <div 
-            className="absolute inset-0 bg-gradient-to-tl from-indigo-900/80 to-slate-900 border border-indigo-500/30 rounded-3xl flex flex-col items-center justify-center shadow-xl p-8 text-center overflow-y-auto"
-            style={{ 
-              backfaceVisibility: 'hidden', 
-              WebkitBackfaceVisibility: 'hidden',
-              transform: 'rotateY(180deg)' 
-            }}
-          >
-             <div className="space-y-4 w-full">
-               <div>
-                  <p className="text-3xl md:text-4xl text-emerald-400 font-light tracking-wide">{card.pinyin}</p>
-               </div>
-               <div className="h-px w-16 bg-white/10 mx-auto"></div>
-               <div>
-                  <span className="text-xs uppercase tracking-widest text-indigo-300 block mb-1">Uzbek</span>
-                  <p className="text-2xl font-semibold text-white">{card.uz}</p>
-               </div>
-               <div className="h-px w-16 bg-white/10 mx-auto"></div>
-               <div>
-                  <span className="text-xs uppercase tracking-widest text-indigo-300 block mb-1">Русский</span>
-                  <p className="text-lg text-slate-200">{card.ru}</p>
-               </div>
-               <div className="h-px w-16 bg-white/10 mx-auto"></div>
-               <div>
-                  <span className="text-xs uppercase tracking-widest text-indigo-300 block mb-1">English</span>
-                  <p className="text-lg text-slate-200">{card.en}</p>
-               </div>
-             </div>
-          </div>
-
-        </div>
-      </div>
-
-      <div className="flex justify-between w-full mt-8 gap-4">
-        <button onClick={handlePrev} className="flex-1 py-4 bg-slate-800 hover:bg-slate-700 rounded-xl font-medium transition-colors border border-white/5">
-          Oldingi
-        </button>
-        <button onClick={handleNext} className="flex-1 py-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-medium transition-colors shadow-lg shadow-emerald-900/50">
-          Keyingi
-        </button>
-      </div>
-    </div>
-  );
-}
-
-
-function Dialogues() {
-  return (
-    <div className="space-y-12">
-      {dialogues.map((dialogue, idx) => (
-        <div key={idx} className="bg-slate-800/50 rounded-2xl p-6 border border-white/5">
-          <h3 className="text-xl font-bold text-emerald-400 mb-6 border-b border-white/10 pb-4">
-            {dialogue.title.uz}
-            <span className="block text-sm font-normal text-slate-400 mt-1">{dialogue.title.ru} / {dialogue.title.en}</span>
-          </h3>
-          <div className="space-y-6">
-            {dialogue.lines.map((line, lIdx) => (
-              <div key={lIdx} className="flex gap-4 items-start group">
-                <div className="flex-shrink-0 w-16 pt-1 text-right">
-                  <span className="text-xs font-bold text-indigo-300 bg-indigo-900/50 px-2 py-1 rounded">{line.speaker}</span>
-                </div>
-                <div className="flex-1 space-y-1">
-                  <div className="flex items-center gap-3">
-                    <p className="text-xl text-white font-medium">{line.hanzi}</p>
-                    <button onClick={() => playAudio(line.hanzi)} className="p-1.5 text-slate-400 hover:text-emerald-400 transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100">
+          return (
+            <div className="flex flex-col items-center w-full max-w-lg mx-auto">
+              <div className="text-slate-400 mb-4 font-medium tracking-widest text-sm">
+                {index + 1} / {vocabList.length}
+              </div>
+              
+              <div 
+                className="relative w-full h-96 md:h-[420px] cursor-pointer group"
+                style={{ perspective: '1000px' }}
+                onClick={() => setIsFlipped(!isFlipped)}
+              >
+                <div 
+                  className="w-full h-full transition-transform duration-500"
+                  style={{ 
+                    transformStyle: 'preserve-3d', 
+                    transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)' 
+                  }}
+                >
+                  
+                  {/* Front (Chinese) */}
+                  <div 
+                    className="absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700 rounded-3xl flex flex-col items-center justify-center shadow-xl p-6"
+                    style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
+                  >
+                    <button 
+                      onClick={(e) => { e.stopPropagation(); playAudio(card.hanzi); }}
+                      className="absolute top-4 right-4 p-3 bg-slate-700/50 hover:bg-emerald-500/30 text-emerald-400 rounded-full transition-colors"
+                    >
                       <IconVolume />
                     </button>
+                    <h2 className="text-7xl md:text-8xl font-medium text-white mb-6 drop-shadow-md">{card.hanzi}</h2>
                   </div>
-                  <p className="text-sm text-emerald-400/70">{line.pinyin}</p>
-                  <p className="text-[15px] text-slate-300 pt-2 leading-relaxed">{line.uz}</p>
-                  <p className="text-sm text-slate-400 leading-relaxed">{line.ru}</p>
-                  <p className="text-sm text-slate-500 leading-relaxed">{line.en}</p>
+
+                  {/* Back (Translations) */}
+                  <div 
+                    className="absolute inset-0 bg-gradient-to-tl from-indigo-900/80 to-slate-900 border border-indigo-500/30 rounded-3xl flex flex-col items-center justify-center shadow-xl p-8 text-center overflow-y-auto"
+                    style={{ 
+                      backfaceVisibility: 'hidden', 
+                      WebkitBackfaceVisibility: 'hidden',
+                      transform: 'rotateY(180deg)' 
+                    }}
+                  >
+                     <div className="space-y-4 w-full">
+                       <div>
+                          <p className="text-3xl md:text-4xl text-emerald-400 font-light tracking-wide">{card.pinyin}</p>
+                       </div>
+                       <div className="h-px w-16 bg-white/10 mx-auto"></div>
+                       <div>
+                          <span className="text-xs uppercase tracking-widest text-indigo-300 block mb-1">Uzbek</span>
+                          <p className="text-2xl font-semibold text-white">{card.uz}</p>
+                       </div>
+                       <div className="h-px w-16 bg-white/10 mx-auto"></div>
+                       <div>
+                          <span className="text-xs uppercase tracking-widest text-indigo-300 block mb-1">Русский</span>
+                          <p className="text-lg text-slate-200">{card.ru}</p>
+                       </div>
+                       <div className="h-px w-16 bg-white/10 mx-auto"></div>
+                       <div>
+                          <span className="text-xs uppercase tracking-widest text-indigo-300 block mb-1">English</span>
+                          <p className="text-lg text-slate-200">{card.en}</p>
+                       </div>
+                     </div>
+                  </div>
+
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
 
+              <div className="flex justify-between w-full mt-8 gap-4">
+                <button onClick={handlePrev} className="flex-1 py-4 bg-slate-800 hover:bg-slate-700 rounded-xl font-medium transition-colors border border-white/5">
+                  Oldingi
+                </button>
+                <button onClick={handleNext} className="flex-1 py-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-medium transition-colors shadow-lg shadow-emerald-900/50">
+                  Keyingi
+                </button>
+              </div>
+            </div>
+          );
+        }
 
-function Grammar() {
-  return (
-    <div className="space-y-8">
-      {grammarPoints.map((point, idx) => (
-        <div key={idx} className="bg-slate-800/40 rounded-2xl p-6 md:p-8 border border-indigo-500/20 relative overflow-hidden">
-          <div className="absolute top-0 left-0 w-1 h-full bg-emerald-500"></div>
-          <h3 className="text-2xl font-bold text-white mb-2">{point.title.zh}</h3>
-          <h4 className="text-lg text-emerald-400 mb-4">{point.title.uz}</h4>
-          
-          <div className="mb-6 space-y-2 text-slate-300 bg-slate-900/50 p-4 rounded-xl">
-             <p><span className="font-semibold text-indigo-300">O'zb:</span> {point.desc.uz}</p>
-             <p className="text-sm"><span className="text-slate-500">Рус:</span> {point.desc.ru}</p>
-             <p className="text-sm"><span className="text-slate-500">Eng:</span> {point.desc.en}</p>
-          </div>
-
-          <h5 className="font-semibold text-slate-200 mb-4 uppercase tracking-wider text-sm flex items-center gap-2">
-            <span className="w-4 h-px bg-slate-500"></span>
-            Misollar
-            <span className="w-full h-px bg-slate-700 flex-1"></span>
-          </h5>
-          
-          <ul className="space-y-4">
-            {point.examples.map((ex, eIdx) => (
-              <li key={eIdx} className="pl-4 border-l-2 border-slate-700 py-1">
-                <div className="flex items-center gap-3">
-                    <p className="text-lg text-white font-medium">{ex.hanzi}</p>
-                    <button onClick={() => playAudio(ex.hanzi)} className="p-1.5 text-slate-500 hover:text-emerald-400 transition-colors">
-                      <IconVolume />
-                    </button>
+        function Dialogues() {
+          return (
+            <div className="space-y-12">
+              {dialogues.map((dialogue, idx) => (
+                <div key={idx} className="bg-slate-800/50 rounded-2xl p-6 border border-white/5">
+                  <h3 className="text-xl font-bold text-emerald-400 mb-6 border-b border-white/10 pb-4">
+                    {dialogue.title.uz}
+                    <span className="block text-sm font-normal text-slate-400 mt-1">{dialogue.title.ru} / {dialogue.title.en}</span>
+                  </h3>
+                  <div className="space-y-6">
+                    {dialogue.lines.map((line, lIdx) => (
+                      <div key={lIdx} className="flex gap-4 items-start group">
+                        <div className="flex-shrink-0 w-16 pt-1 text-right">
+                          <span className="text-xs font-bold text-indigo-300 bg-indigo-900/50 px-2 py-1 rounded">{line.speaker}</span>
+                        </div>
+                        <div className="flex-1 space-y-1">
+                          <div className="flex items-center gap-3">
+                            <p className="text-xl text-white font-medium">{line.hanzi}</p>
+                            <button onClick={() => playAudio(line.hanzi)} className="p-1.5 text-slate-400 hover:text-emerald-400 transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100">
+                              <IconVolume />
+                            </button>
+                          </div>
+                          <p className="text-sm text-emerald-400/70">{line.pinyin}</p>
+                          <p className="text-[15px] text-slate-300 pt-2 leading-relaxed">{line.uz}</p>
+                          <p className="text-sm text-slate-400 leading-relaxed">{line.ru}</p>
+                          <p className="text-sm text-slate-500 leading-relaxed">{line.en}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-                <p className="text-emerald-400/70 text-sm mb-1">{ex.pinyin}</p>
-                <p className="text-slate-300 text-[15px]">{ex.uz}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
-  );
-}
+              ))}
+            </div>
+          );
+        }
 
+        function Grammar() {
+          return (
+            <div className="space-y-8">
+              {grammarPoints.map((point, idx) => (
+                <div key={idx} className="bg-slate-800/40 rounded-2xl p-6 md:p-8 border border-indigo-500/20 relative overflow-hidden">
+                  <div className="absolute top-0 left-0 w-1 h-full bg-emerald-500"></div>
+                  <h3 className="text-2xl font-bold text-white mb-2">{point.title.zh}</h3>
+                  <h4 className="text-lg text-emerald-400 mb-4">{point.title.uz}</h4>
+                  
+                  <div className="mb-6 space-y-2 text-slate-300 bg-slate-900/50 p-4 rounded-xl">
+                     <p><span className="font-semibold text-indigo-300">O'zb:</span> {point.desc.uz}</p>
+                     <p className="text-sm"><span className="text-slate-500">Рус:</span> {point.desc.ru}</p>
+                     <p className="text-sm"><span className="text-slate-500">Eng:</span> {point.desc.en}</p>
+                  </div>
 
-function VocabTest() {
-  // Generate test questions spanning all 28 words
-  const questions = useMemo(() => {
-    return vocabList.map(word => {
-      const wrongOptions = vocabList
-        .filter(w => w.hanzi !== word.hanzi)
-        .sort(() => 0.5 - Math.random())
-        .slice(0, 3)
-        .map(w => w.uz);
-      
-      const options = shuffleArray([...wrongOptions, word.uz]);
-      
-      return {
-        qHanzi: word.hanzi,
-        answer: word.uz,
-        options: options
-      };
-    });
-  }, []); // Generate once
+                  <h5 className="font-semibold text-slate-200 mb-4 uppercase tracking-wider text-sm flex items-center gap-2">
+                    <span className="w-4 h-px bg-slate-500"></span>
+                    Misollar
+                    <span className="w-full h-px bg-slate-700 flex-1"></span>
+                  </h5>
+                  
+                  <ul className="space-y-4">
+                    {point.examples.map((ex, eIdx) => (
+                      <li key={eIdx} className="pl-4 border-l-2 border-slate-700 py-1">
+                        <div className="flex items-center gap-3">
+                            <p className="text-lg text-white font-medium">{ex.hanzi}</p>
+                            <button onClick={() => playAudio(ex.hanzi)} className="p-1.5 text-slate-500 hover:text-emerald-400 transition-colors">
+                              <IconVolume />
+                            </button>
+                        </div>
+                        <p className="text-emerald-400/70 text-sm mb-1">{ex.pinyin}</p>
+                        <p className="text-slate-300 text-[15px]">{ex.uz}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          );
+        }
 
-  const [currentQIndex, setCurrentQIndex] = useState(0);
-  const [selectedOption, setSelectedOption] = useState(null);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [score, setScore] = useState(0);
-  const [isFinished, setIsFinished] = useState(false);
+        function VocabTest() {
+          const questions = useMemo(() => {
+            return vocabList.map(word => {
+              const wrongOptions = vocabList
+                .filter(w => w.hanzi !== word.hanzi)
+                .sort(() => 0.5 - Math.random())
+                .slice(0, 3)
+                .map(w => w.uz);
+              
+              const options = shuffleArray([...wrongOptions, word.uz]);
+              
+              return {
+                qHanzi: word.hanzi,
+                answer: word.uz,
+                options: options
+              };
+            });
+          }, []);
 
-  const q = questions[currentQIndex];
+          const [currentQIndex, setCurrentQIndex] = useState(0);
+          const [selectedOption, setSelectedOption] = useState(null);
+          const [isSubmitted, setIsSubmitted] = useState(false);
+          const [score, setScore] = useState(0);
+          const [isFinished, setIsFinished] = useState(false);
 
-  const handleSelect = (opt) => {
-    if (!isSubmitted) setSelectedOption(opt);
-  };
+          const q = questions[currentQIndex];
 
-  const handleSubmit = () => {
-    if (!selectedOption) return;
-    if (selectedOption === q.answer) setScore(s => s + 1);
-    setIsSubmitted(true);
-  };
+          const handleSelect = (opt) => {
+            if (!isSubmitted) setSelectedOption(opt);
+          };
 
-  const handleNext = () => {
-    if (currentQIndex < questions.length - 1) {
-      setCurrentQIndex(c => c + 1);
-      setSelectedOption(null);
-      setIsSubmitted(false);
-    } else {
-      setIsFinished(true);
-    }
-  };
+          const handleSubmit = () => {
+            if (!selectedOption) return;
+            if (selectedOption === q.answer) setScore(s => s + 1);
+            setIsSubmitted(true);
+          };
 
-  const restartTest = () => {
-    setCurrentQIndex(0);
-    setSelectedOption(null);
-    setIsSubmitted(false);
-    setScore(0);
-    setIsFinished(false);
-  }
+          const handleNext = () => {
+            if (currentQIndex < questions.length - 1) {
+              setCurrentQIndex(c => c + 1);
+              setSelectedOption(null);
+              setIsSubmitted(false);
+            } else {
+              setIsFinished(true);
+            }
+          };
 
-  if (isFinished) {
-    return (
-      <div className="text-center py-12">
-        <h3 className="text-3xl font-bold mb-4">Test Yakunlandi!</h3>
-        <p className="text-xl text-slate-300 mb-8">Natija: <span className="text-emerald-400 font-bold text-3xl">{score}</span> / {questions.length}</p>
-        <button onClick={restartTest} className="px-8 py-3 bg-emerald-600 hover:bg-emerald-500 rounded-xl font-bold transition-all shadow-lg">
-          Qaytadan boshlash
-        </button>
-      </div>
-    );
-  }
+          const restartTest = () => {
+            setCurrentQIndex(0);
+            setSelectedOption(null);
+            setIsSubmitted(false);
+            setScore(0);
+            setIsFinished(false);
+          }
 
-  return (
-    <div className="max-w-xl mx-auto">
-      <div className="flex justify-between items-center mb-8 text-sm font-medium text-slate-400">
-        <span>Savol: {currentQIndex + 1} / {questions.length}</span>
-        <span>To'g'ri: {score}</span>
-      </div>
-
-      <div className="bg-slate-800 border border-slate-700 rounded-2xl p-8 mb-8 text-center shadow-lg">
-        <p className="text-slate-400 mb-6 uppercase tracking-wider text-sm font-semibold">So'zning to'g'ri tarjimasini tanlang:</p>
-        <h2 className="text-7xl font-medium text-white mb-4">{q.qHanzi}</h2>
-      </div>
-
-      <div className="space-y-3">
-        {q.options.map((opt, i) => {
-          let btnClass = "w-full py-4 px-6 text-left rounded-xl border transition-all text-lg font-medium ";
-          if (!isSubmitted) {
-            btnClass += selectedOption === opt ? "bg-indigo-600/30 border-indigo-500 text-white" : "bg-slate-800/50 border-white/5 text-slate-300 hover:bg-slate-700";
-          } else {
-            if (opt === q.answer) btnClass += "bg-emerald-600/30 border-emerald-500 text-emerald-200";
-            else if (opt === selectedOption) btnClass += "bg-red-600/30 border-red-500 text-red-200";
-            else btnClass += "bg-slate-800/30 border-transparent text-slate-500 opacity-50";
+          if (isFinished) {
+            return (
+              <div className="text-center py-12">
+                <h3 className="text-3xl font-bold mb-4">Test Yakunlandi!</h3>
+                <p className="text-xl text-slate-300 mb-8">Natija: <span className="text-emerald-400 font-bold text-3xl">{score}</span> / {questions.length}</p>
+                <button onClick={restartTest} className="px-8 py-3 bg-emerald-600 hover:bg-emerald-500 rounded-xl font-bold transition-all shadow-lg">
+                  Qaytadan boshlash
+                </button>
+              </div>
+            );
           }
 
           return (
-            <button key={i} onClick={() => handleSelect(opt)} disabled={isSubmitted} className={btnClass}>
-              {opt}
-            </button>
+            <div className="max-w-xl mx-auto">
+              <div className="flex justify-between items-center mb-8 text-sm font-medium text-slate-400">
+                <span>Savol: {currentQIndex + 1} / {questions.length}</span>
+                <span>To'g'ri: {score}</span>
+              </div>
+
+              <div className="bg-slate-800 border border-slate-700 rounded-2xl p-8 mb-8 text-center shadow-lg">
+                <p className="text-slate-400 mb-6 uppercase tracking-wider text-sm font-semibold">So'zning to'g'ri tarjimasini tanlang:</p>
+                <h2 className="text-7xl font-medium text-white mb-4">{q.qHanzi}</h2>
+              </div>
+
+              <div className="space-y-3">
+                {q.options.map((opt, i) => {
+                  let btnClass = "w-full py-4 px-6 text-left rounded-xl border transition-all text-lg font-medium ";
+                  if (!isSubmitted) {
+                    btnClass += selectedOption === opt ? "bg-indigo-600/30 border-indigo-500 text-white" : "bg-slate-800/50 border-white/5 text-slate-300 hover:bg-slate-700";
+                  } else {
+                    if (opt === q.answer) btnClass += "bg-emerald-600/30 border-emerald-500 text-emerald-200";
+                    else if (opt === selectedOption) btnClass += "bg-red-600/30 border-red-500 text-red-200";
+                    else btnClass += "bg-slate-800/30 border-transparent text-slate-500 opacity-50";
+                  }
+
+                  return (
+                    <button key={i} onClick={() => handleSelect(opt)} disabled={isSubmitted} className={btnClass}>
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-8 text-center">
+                {!isSubmitted ? (
+                  <button 
+                    onClick={handleSubmit} 
+                    disabled={!selectedOption}
+                    className={`w-full py-4 rounded-xl font-bold transition-all ${selectedOption ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}`}
+                  >
+                    Javobni tasdiqlash
+                  </button>
+                ) : (
+                  <button onClick={handleNext} className="w-full py-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold shadow-lg transition-all">
+                    {currentQIndex < questions.length - 1 ? 'Keyingi savol' : 'Natijani ko\'rish'}
+                  </button>
+                )}
+              </div>
+            </div>
           );
-        })}
-      </div>
+        }
 
-      <div className="mt-8 text-center">
-        {!isSubmitted ? (
-          <button 
-            onClick={handleSubmit} 
-            disabled={!selectedOption}
-            className={`w-full py-4 rounded-xl font-bold transition-all ${selectedOption ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}`}
-          >
-            Javobni tasdiqlash
-          </button>
-        ) : (
-          <button onClick={handleNext} className="w-full py-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold shadow-lg transition-all">
-            {currentQIndex < questions.length - 1 ? 'Keyingi savol' : 'Natijani ko\'rish'}
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
+        function FillInBlanks() {
+          const [currentQIndex, setCurrentQIndex] = useState(0);
+          const [selectedOption, setSelectedOption] = useState(null);
+          const [isSubmitted, setIsSubmitted] = useState(false);
+          const [score, setScore] = useState(0);
+          const [isFinished, setIsFinished] = useState(false);
 
+          const q = fillInBlanksData[currentQIndex];
 
-function FillInBlanks() {
-  const [currentQIndex, setCurrentQIndex] = useState(0);
-  const [selectedOption, setSelectedOption] = useState(null);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [score, setScore] = useState(0);
-  const [isFinished, setIsFinished] = useState(false);
+          const handleSelect = (opt) => {
+            if (!isSubmitted) setSelectedOption(opt);
+          };
 
-  const q = fillInBlanksData[currentQIndex];
+          const handleSubmit = () => {
+            if (!selectedOption) return;
+            if (selectedOption === q.a) setScore(s => s + 1);
+            setIsSubmitted(true);
+          };
 
-  const handleSelect = (opt) => {
-    if (!isSubmitted) setSelectedOption(opt);
-  };
+          const handleNext = () => {
+            if (currentQIndex < fillInBlanksData.length - 1) {
+              setCurrentQIndex(c => c + 1);
+              setSelectedOption(null);
+              setIsSubmitted(false);
+            } else {
+              setIsFinished(true);
+            }
+          };
 
-  const handleSubmit = () => {
-    if (!selectedOption) return;
-    if (selectedOption === q.a) setScore(s => s + 1);
-    setIsSubmitted(true);
-  };
+          const restartTest = () => {
+            setCurrentQIndex(0);
+            setSelectedOption(null);
+            setIsSubmitted(false);
+            setScore(0);
+            setIsFinished(false);
+          }
 
-  const handleNext = () => {
-    if (currentQIndex < fillInBlanksData.length - 1) {
-      setCurrentQIndex(c => c + 1);
-      setSelectedOption(null);
-      setIsSubmitted(false);
-    } else {
-      setIsFinished(true);
-    }
-  };
+          if (isFinished) {
+            return (
+              <div className="text-center py-12">
+                <h3 className="text-3xl font-bold mb-4">Mashq Yakunlandi!</h3>
+                <p className="text-xl text-slate-300 mb-8">Natija: <span className="text-emerald-400 font-bold text-3xl">{score}</span> / {fillInBlanksData.length}</p>
+                <button onClick={restartTest} className="px-8 py-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl font-bold transition-all shadow-lg">
+                  Qaytadan boshlash
+                </button>
+              </div>
+            );
+          }
 
-  const restartTest = () => {
-    setCurrentQIndex(0);
-    setSelectedOption(null);
-    setIsSubmitted(false);
-    setScore(0);
-    setIsFinished(false);
-  }
-
-  if (isFinished) {
-    return (
-      <div className="text-center py-12">
-        <h3 className="text-3xl font-bold mb-4">Mashq Yakunlandi!</h3>
-        <p className="text-xl text-slate-300 mb-8">Natija: <span className="text-emerald-400 font-bold text-3xl">{score}</span> / {fillInBlanksData.length}</p>
-        <button onClick={restartTest} className="px-8 py-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl font-bold transition-all shadow-lg">
-          Qaytadan boshlash
-        </button>
-      </div>
-    );
-  }
-
-  // Formatting question to highlight blank
-  const renderQuestion = () => {
-    const parts = q.q.split("____");
-    if (parts.length < 2) return <p className="text-2xl">{q.q}</p>;
-    
-    return (
-      <p className="text-2xl font-medium leading-loose text-white text-center px-4">
-        {parts[0]}
-        <span className={`inline-block px-4 mx-2 min-w-[80px] text-center border-b-2 font-bold ${isSubmitted ? (selectedOption === q.a ? 'text-emerald-400 border-emerald-400' : 'text-red-400 border-red-400') : 'text-indigo-300 border-indigo-400'}`}>
-          {selectedOption || "   "}
-        </span>
-        {parts[1]}
-      </p>
-    );
-  }
-
-  return (
-    <div className="max-w-2xl mx-auto">
-      <div className="flex justify-between items-center mb-8 text-sm font-medium text-slate-400">
-        <span>Savol: {currentQIndex + 1} / {fillInBlanksData.length}</span>
-        <span>To'g'ri: {score}</span>
-      </div>
-
-      <div className="bg-slate-800 border border-slate-700 rounded-2xl py-12 px-4 mb-8 shadow-inner flex items-center justify-center min-h-[160px]">
-        {renderQuestion()}
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        {q.options.map((opt, i) => {
-          let btnClass = "py-5 px-4 text-center rounded-xl border-2 transition-all text-xl font-medium ";
-          if (!isSubmitted) {
-            btnClass += selectedOption === opt ? "bg-indigo-600/40 border-indigo-500 text-white shadow-[0_0_15px_rgba(99,102,241,0.3)]" : "bg-slate-800/80 border-slate-700 text-slate-300 hover:bg-slate-700 hover:border-slate-500";
-          } else {
-            if (opt === q.a) btnClass += "bg-emerald-600/40 border-emerald-500 text-emerald-300 shadow-[0_0_15px_rgba(16,185,129,0.3)]";
-            else if (opt === selectedOption) btnClass += "bg-red-600/30 border-red-500 text-red-300";
-            else btnClass += "bg-slate-800/30 border-transparent text-slate-500 opacity-40";
+          const renderQuestion = () => {
+            const parts = q.q.split("____");
+            if (parts.length < 2) return <p className="text-2xl">{q.q}</p>;
+            
+            return (
+              <p className="text-2xl font-medium leading-loose text-white text-center px-4">
+                {parts[0]}
+                <span className={`inline-block px-4 mx-2 min-w-[80px] text-center border-b-2 font-bold ${isSubmitted ? (selectedOption === q.a ? 'text-emerald-400 border-emerald-400' : 'text-red-400 border-red-400') : 'text-indigo-300 border-indigo-400'}`}>
+                  {selectedOption || "   "}
+                </span>
+                {parts[1]}
+              </p>
+            );
           }
 
           return (
-            <button key={i} onClick={() => handleSelect(opt)} disabled={isSubmitted} className={btnClass}>
-              {opt}
-            </button>
-          );
-        })}
-      </div>
+            <div className="max-w-2xl mx-auto">
+              <div className="flex justify-between items-center mb-8 text-sm font-medium text-slate-400">
+                <span>Savol: {currentQIndex + 1} / {fillInBlanksData.length}</span>
+                <span>To'g'ri: {score}</span>
+              </div>
 
-      <div className="mt-10 text-center flex justify-center">
-        {!isSubmitted ? (
-          <button 
-            onClick={handleSubmit} 
-            disabled={!selectedOption}
-            className={`w-full md:w-1/2 py-4 rounded-xl font-bold transition-all ${selectedOption ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg' : 'bg-slate-800 text-slate-600 cursor-not-allowed'}`}
-          >
-            Javobni tasdiqlash
-          </button>
-        ) : (
-          <button onClick={handleNext} className="w-full md:w-1/2 py-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold shadow-lg transition-all">
-            {currentQIndex < fillInBlanksData.length - 1 ? 'Keyingi savol' : 'Natijani ko\'rish'}
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
+              <div className="bg-slate-800 border border-slate-700 rounded-2xl py-12 px-4 mb-8 shadow-inner flex items-center justify-center min-h-[160px]">
+                {renderQuestion()}
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                {q.options.map((opt, i) => {
+                  let btnClass = "py-5 px-4 text-center rounded-xl border-2 transition-all text-xl font-medium ";
+                  if (!isSubmitted) {
+                    btnClass += selectedOption === opt ? "bg-indigo-600/40 border-indigo-500 text-white shadow-[0_0_15px_rgba(99,102,241,0.3)]" : "bg-slate-800/80 border-slate-700 text-slate-300 hover:bg-slate-700 hover:border-slate-500";
+                  } else {
+                    if (opt === q.a) btnClass += "bg-emerald-600/40 border-emerald-500 text-emerald-300 shadow-[0_0_15px_rgba(16,185,129,0.3)]";
+                    else if (opt === selectedOption) btnClass += "bg-red-600/30 border-red-500 text-red-300";
+                    else btnClass += "bg-slate-800/30 border-transparent text-slate-500 opacity-40";
+                  }
+
+                  return (
+                    <button key={i} onClick={() => handleSelect(opt)} disabled={isSubmitted} className={btnClass}>
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-10 text-center flex justify-center">
+                {!isSubmitted ? (
+                  <button 
+                    onClick={handleSubmit} 
+                    disabled={!selectedOption}
+                    className={`w-full md:w-1/2 py-4 rounded-xl font-bold transition-all ${selectedOption ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg' : 'bg-slate-800 text-slate-600 cursor-not-allowed'}`}
+                  >
+                    Javobni tasdiqlash
+                  </button>
+                ) : (
+                  <button onClick={handleNext} className="w-full md:w-1/2 py-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold shadow-lg transition-all">
+                    {currentQIndex < fillInBlanksData.length - 1 ? 'Keyingi savol' : 'Natijani ko\'rish'}
+                  </button>
+                )}
+              </div>
+            </div>
+          );
+        }
+
+        function App() {
+          const [activeTab, setActiveTab] = useState('flashcards');
+
+          return (
+            <div className="min-h-screen bg-slate-950 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-slate-100 font-sans selection:bg-emerald-500/30 overflow-x-hidden flex flex-col">
+              
+              {/* Header */}
+              <header className="pt-10 pb-6 px-6 text-center z-10 relative">
+                <div className="absolute inset-0 bg-blue-500/5 blur-[100px] rounded-full pointer-events-none"></div>
+                <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-3 bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">
+                  HSK 3 - 16-Dars
+                </h1>
+                <h2 className="text-lg md:text-xl font-medium text-slate-300">
+                  我听说有的熊猫出国了
+                </h2>
+                <p className="mt-2 text-sm text-indigo-300 font-light tracking-wide uppercase">
+                  Dilfuza Kāng lǎo shī bilan xitoy tilini o'rganmiz
+                </p>
+              </header>
+
+              {/* Navigation */}
+              <nav className="flex flex-wrap justify-center gap-2 px-4 mb-8 z-10 relative">
+                {[
+                  { id: 'flashcards', label: "Lug'at", icon: <IconBook /> },
+                  { id: 'dialogues', label: 'Muloqot', icon: <IconMessage /> },
+                  { id: 'grammar', label: 'Grammatika', icon: <IconEdit /> },
+                  { id: 'vocabTest', label: "Lug'at Testi", icon: <IconCheckSquare /> },
+                  { id: 'fillIn', label: "So'zlarni to'ldirish", icon: <IconCheckSquare /> }
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`flex items-center gap-2 px-4 py-3 rounded-xl transition-all duration-300 backdrop-blur-sm border ${
+                      activeTab === tab.id
+                        ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300 shadow-[0_0_15px_rgba(16,185,129,0.2)]'
+                        : 'bg-white/5 border-white/10 hover:bg-white/10 text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    {tab.icon}
+                    <span className="font-medium text-sm">{tab.label}</span>
+                  </button>
+                ))}
+              </nav>
+
+              {/* Main Content Area */}
+              <main className="flex-grow flex justify-center items-start px-4 pb-20 w-full max-w-5xl mx-auto z-10 relative">
+                <div className="w-full bg-slate-900/40 backdrop-blur-md border border-white/10 rounded-3xl p-6 md:p-10 shadow-2xl">
+                  {activeTab === 'flashcards' && <Flashcards />}
+                  {activeTab === 'dialogues' && <Dialogues />}
+                  {activeTab === 'grammar' && <Grammar />}
+                  {activeTab === 'vocabTest' && <VocabTest />}
+                  {activeTab === 'fillIn' && <FillInBlanks />}
+                </div>
+              </main>
+
+              {/* Footer */}
+              <footer className="py-6 text-center text-xs text-slate-500 border-t border-white/5 bg-slate-950/80 backdrop-blur-lg mt-auto z-10 relative">
+                <p>HSK 3 NEW3.0 - Lesson 16</p>
+                <p className="mt-1">© 2026 Dilfuza Kāng lǎo shī (telegram@diffila)</p>
+              </footer>
+            </div>
+          );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
